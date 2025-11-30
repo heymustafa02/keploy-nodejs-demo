@@ -1,274 +1,299 @@
-# Node-JWT
+# Keploy Integration – Assignment Submission
 
-A simple sample CRUD application to test using Keploy build with Node, JWT and Postgres.
+This repository contains my submission for the Keploy DevRel Assignment.
+I integrated Keploy into a Node.js JWT app, generated real testcases & mocks, and demonstrated full test replay.
 
-## Setup application
-Clone the repository and move to express-mongo folder
-```bash
-git clone https://github.com/keploy/samples-typescript && cd samples-typescript/node-jwt
+## Project Chosen
 
-# Install the dependencies
-npm install
-```
-# Installing Keploy
-Let's get started by setting up the Keploy alias with this command:
-```sh
-curl -O https://raw.githubusercontent.com/keploy/keploy/main/keploy.sh && source keploy.sh
-```
-## Using Keploy :
+I integrated Keploy into the official Node.js JWT Authentication demo application.
 
-There are 2 ways you can run this sample application.
+The app uses:
 
-1. [Natively on Linux/WSL](#natively-on-ubuntuwsl)
-2. [Using Docker](#running-sample-app-using-docker)
+- Node.js
+- Express
+- Sequelize
+- PostgreSQL
+- Docker
+- Keploy OSS
 
-# Natively on Ubuntu/WSL
+## What I Did (Step-by-step)
 
+### 1. Set up the project
 
-
-
-## Let's start the Postgres Instance
-```zsh
-docker-compose up -d
-```
-
-## Capture the testcases
+Cloned the Node.js JWT demo project and started PostgreSQL using Docker.
 
 ```bash
-sudo -E env PATH=$PATH keploy record -c 'node app.js'
+docker network create keploy-network
+docker compose up -d
+
 ```
 
-### Let's Generate the testcases.
-Make API Calls using [Hoppscotch](https://hoppscotch.io), [Postman](https://postman.com) or cURL command. Keploy with capture those calls to generate the test-suites containing testcases and data mocks.
-
-1. Create User
+### 2. Installed Keploy on WSL
 
 ```bash
-curl --location 'http://localhost:8080/api/auth/signup' \
---header 'Content-Type: application/json' \
---data-raw '{
-    "username":"user",
-    "email":"user@keploy.io",
-    "password":"1234"
-}'
+curl --silent --location "<https://keploy.io/install.sh>" | sudo bash
+
 ```
 
-we will get the output:
-
-```json
-{"message":"User was registered successfully!"}
-```
-
-We will get the following output in our terminal
-
-![Testcase](./img/record.png)
-
-Let's go ahead create few more testcases for different endpoints!
-
-2. Create Admin User
+Verified:
 
 ```bash
-curl --location 'http://localhost:8080/api/auth/signup' \
---header 'Content-Type: application/json' \
---data-raw '{
-    "username":"admin",
-    "email":"admin@keploy.io",
-    "password":"1234",
-    "role":["admin"]
-}'
+keploy -v
+
 ```
 
-we will get the output:
-
-```json
-{"message":"User was registered successfully!"}
-```
-
-3. User Signin
-```bash
-curl --location 'http://localhost:8080/api/auth/signin' \
---header 'Content-Type: application/json' \
---data-raw '{
-    "username":"user",
-    "email":"user@keploy.io",
-    "password":"1234"
-}'
-```
-
-We will get access token once the user has signed in:
-```json
-{
-    "id":1,
-    "username":"user",
-    "email":"user@keploy.io",
-    "roles":["ROLE_USER"],
-    "accessToken":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzEzNzY0ODY1LCJleHAiOjE3MTM3NjUwNDV9.5LSU1A1jxIbIQFS6Tq26ENNWZBinFt2cJQZ7swpipbc"}
-```
-
-4. Access user Content
-```sh
-curl --location 'http://localhost:8080/api/test/all'
-```
-
-We will get:
-```
-Public Content
-```
-
-5. Access user Content
-```sh
-curl --location 'http://localhost:8080/api/test/user' \
---header 'x-access-token: <TOKEN>'
-```
-
-We will get
-```
-User Content
-```
-## Running the testcases
+### 3. Started Keploy in record mode
 
 ```bash
-sudo -E env PATH=$PATH keploy test -c 'npm run app.js' --delay 10
+sudo -E env "PATH=$PATH" keploy record -c 'node app.js'
+
 ```
 
-Our testcases will fail as the Token will generated again when we are using testmode.
+This allowed Keploy to intercept:
 
-![Testcase](./img/test-fail.png)
+- incoming HTTP requests
+- outgoing DB queries
+- responses
+- timestamps, headers, behavior
 
-Let's add the `Etag` and `accessToken` as the noise in the `test-3.yml` on line 45 under `header.Date`. The file would look like:-
-```
-        noise:
-        |   - header.Date
-        |   - header.Etag
-        |   - body.accessToken
-```
+## **4. Generated Testcases (Actual Steps I Performed)**
 
-Now, let's run the keploy in test mode again:-
-
-![Testrun](./img/test-pass.png)
-
-*Voila!! Our testcases has passed 🌟*
+In a **new terminal**, I executed real curl API calls:
 
 ---
 
-# Running sample app using docker
-
-Since we have setup our sample-app using docker, we need to update the postgres host on line 2, in `config/db.config.js`, from `localhost` to `postgres`.
-
-## Capture the testcases
- 
-We will run the keploy in record mode with docker-compose to start our application:-
-```bash
-keploy record -c "docker-compose up" --containerName "jwtSqlApp"
-```
-
-#### Let's generate the testcases.
-Make API Calls using [Hoppscotch](https://hoppscotch.io), [Postman](https://postman.com) or cURL command. Keploy with capture those calls to generate the test-suites containing testcases and data mocks.
-
-1. Create User
+### ✔ **User Signup**
 
 ```bash
 curl --location 'http://localhost:8080/api/auth/signup' \
---header 'Content-Type: application/json' \
---data-raw '{
-    "username":"user",
-    "email":"user@keploy.io",
-    "password":"1234"
-}'
+  --header 'Content-Type: application/json' \
+  --data '{
+    "username": "user1",
+    "email": "user1@keploy.io",
+    "password": "1234"
+  }'
+
 ```
 
-we will get the output:
+**Output**
 
-```json
+```
 {"message":"User was registered successfully!"}
+
 ```
 
-We will get the following output in our terminal
+---
 
-![Testcase](./img/record.png)
-
-Let's go ahead create few more testcases for different endpoints!
-
-2. Create Admin User
+### ✔ **Admin Signup**
 
 ```bash
 curl --location 'http://localhost:8080/api/auth/signup' \
---header 'Content-Type: application/json' \
---data-raw '{
-    "username":"admin",
-    "email":"admin@keploy.io",
-    "password":"1234",
-    "role":["admin"]
-}'
+  --header 'Content-Type: application/json' \
+  --data '{
+    "username": "admin",
+    "email": "admin@keploy.io",
+    "password": "admin123"
+  }'
+
 ```
 
-we will get the output:
+**Output**
 
-```json
+```
 {"message":"User was registered successfully!"}
+
 ```
 
-3. User Signin
+---
+
+### **User Login**
+
 ```bash
 curl --location 'http://localhost:8080/api/auth/signin' \
---header 'Content-Type: application/json' \
---data-raw '{
-    "username":"user",
-    "email":"user@keploy.io",
-    "password":"1234"
-}'
+  --header 'Content-Type: application/json' \
+  --data '{
+    "username": "user1",
+    "password": "1234"
+  }'
+
 ```
 
-We will get access token once the user has signed in:
-```json
+This returned a **JWT access token**, example:
+
+```
 {
-    "id":1,
-    "username":"user",
-    "email":"user@keploy.io",
-    "roles":["ROLE_USER"],
-    "accessToken":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiaWF0IjoxNzEzNzY0ODY1LCJleHAiOjE3MTM3NjUwNDV9.5LSU1A1jxIbIQFS6Tq26ENNWZBinFt2cJQZ7swpipbc"}
+ "id":1,
+ "username":"user1",
+ "email":"user1@keploy.io",
+ "roles":["ROLE_USER"],
+ "accessToken":"<long JWT token>"
+}
+
 ```
 
-4. Access user Content
-```sh
-curl --location 'http://localhost:8080/api/test/all'
-```
+---
 
-We will get:
-```
-Public Content
-```
-
-5. Access user Content
-```sh
-curl --location 'http://localhost:8080/api/test/user' \
---header 'x-access-token: <TOKEN>'
-```
-
-We will get
-```
-User Content
-```
-## Running the testcases
+ Access Protected Route (with token)
 
 ```bash
-keploy test -c 'sudo docker-compose up'  --containerName "jwtSqlApp" --delay 10
+curl --location 'http://localhost:8080/api/test/user' \
+  --header "x-access-token: <JWT_TOKEN>"
+
 ```
 
-Our testcases will fail as the Token will generated again when we are using testmode.
+Initially returned:
 
-![Testcase](./img/test-fail.png)
-
-Let's add the `Etag` and `accessToken` as the noise in the `test-3.yml` on line 45 under `header.Date`. The file would look like:-
 ```
-        noise:
-        |   - header.Date
-        |   - header.Etag
-        |   - body.accessToken
+{"message":"Unauthorized!"}
+
 ```
 
-Now, let's run the keploy in test mode again:-
+After re-login (fresh token), it returned:
 
-![Testrun](./img/test-pass.png)
+```
+User Content.
 
-*Voila!! Our testcases has passed 🌟*
+```
+
+---
+
+### Keploy Generated:
+
+```
+keploy/test-set-1/tests/
+keploy/test-set-1/mocks.yaml
+
+```
+
+A total of **8 testcases** were captured.
+
+---
+
+## **5. Stopping Record Mode**
+
+Once all APIs were tested, I stopped the process using:
+
+```
+CTRL + C
+
+```
+
+Keploy printed:
+
+```
+🟠 Keploy has captured test cases...
+
+```
+
+All testcases + mocks were saved successfully.
+
+## 6. Replayed tests
+
+```bash
+sudo -E env "PATH=$PATH" keploy test -c 'node app.js' --delay 10
+
+```
+
+Keploy simulated the same traffic and compared responses.
+
+### Test Results
+
+Out of **8 tests**:
+
+- **5 Passed**
+- **3 Failed** (expected behavior)
+
+Some tests failed because:
+
+- JWT tokens **expire**, so replayed tests had invalid tokens
+- ETag, Date, Content-Length headers are dynamic
+
+## What Keploy Does (My Understanding)
+
+### During Traffic Capture
+
+Keploy:
+
+- Attaches kernel-level eBPF probes
+- Records every incoming request (URL, method, body, headers)
+- Records DB queries made inside the request
+- Stores the original response
+- Converts all of this into testcases + mocks
+
+### Testcases
+
+Each testcase contains:
+
+- Expected request
+- Expected response
+- Noise fields
+- Assertions
+
+### Mocks
+
+Mocks contain:
+
+- Database interactions
+- Query parameters
+- Return values
+- No need to connect to real DB during replay
+
+### During Replay
+
+Keploy:
+
+- Spins up the app
+- Replays the exact same HTTP calls
+- Injects mocks instead of real DB queries
+- Compares new output vs recorded output
+- Produces a detailed test report
+
+## Folder Structure (after Keploy integration)
+
+```
+keploy/
+│
+├── reports/
+│    └── test-run-0/
+├── test-set-0/
+│    └── tests/
+│
+├── test-set-1/
+│    ├── tests/
+│    └── mocks.yaml
+
+```
+
+## How To Run
+
+### Start DB
+
+```bash
+docker compose up -d
+
+```
+
+### Record tests
+
+```bash
+sudo keploy record -c 'node app.js'
+
+```
+
+### Replay tests
+
+```bash
+sudo keploy test -c 'node app.js' --delay 10
+
+```
+
+## Final Notes
+
+This assignment helped me understand:
+
+- How eBPF-based API test generation works
+- How Keploy captures external dependencies
+- How mocks allow deterministic test replay
+- How to debug failing testcases
+- How noise fields and dynamic headers affect test matching
+
